@@ -14,15 +14,15 @@ The `--compile` flag creates via the GHC backend a binary file in the top-level 
 
 ## Install Agda
 
-If using [nix](https://nixos.org/), a [shell.nix](shell.nix) file is provided as part of the repo that will make Agda and it's standard library available in a ephemeral nix shell. Just `cd` into the project and type
+If using [nix](https://nixos.org/), a [flake.nix](flake.nix) file is provided as part of the repo that will make Agda and it's standard library available in a ephemeral nix shell. Just `cd` into the project and type
 ```bash
-nix-shell
+nix develop
 ```
 (The same can be automated using `direnv`.)
 
 It's also possible to compile directly through nix
 ```bash 
-nix-shell --pure --run "agda --compile advent-of-agda2026.agda"
+nix develop --command agda --compile advent-of-agda2026.agda
 ```
 
 The latter is exactly the command executed on the CI (see CI/CD section).

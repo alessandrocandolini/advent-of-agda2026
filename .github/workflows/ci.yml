@@ -8,51 +8,29 @@ on:
   workflow_dispatch: # enable manual execution
 
 concurrency:
-  group: ${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # A cold cache may require building Agda and its standard library from source.
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v5
 
-      - name: Grant permissions to nix folder
-        run: |
-          sudo mkdir -p /nix/store
-          sudo chmod -R 777 /nix
+      - name: Set up Nix
+        uses: cachix/install-nix-action@v31
 
-      - name: Cache nix
-        uses: actions/cache@v3
+      - name: Restore and save Nix store
+        uses: nix-community/cache-nix-action@v7
         with:
-         path: |
-          # See https://github.com/actions/cache/pull/726
-          /nix/store/**
-          # Missing something?
-          /nix/var/nix/*/*
-          /nix/var/nix/db/*
-          /nix/var/nix/db/*/**
-          !/nix/var/nix/daemon-socket/socket
-          !/nix/var/nix/userpool/*
-          !/nix/var/nix/gc.lock
-          !/nix/var/nix/db/big-lock
-          !/nix/var/nix/db/reserved
-         key: ${{ runner.os }}-${{ hashFiles( 'shell.nix') }}-nix-and-gradle-store
-
-      - name: Install nix
-        uses: cachix/install-nix-action@v20
-        with:
-          nix_path: nixpkgs=channel:nixos-unstable
-
-      - name: Check cache hits
-        shell: bash
-        run: |
-          echo "Cache hit: ${{steps.get-cache.outputs.cache-hit}}"
+          primary-key: nix-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+          restore-prefixes-first-match: nix-v1-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Compile
-        run:  nix-shell --pure --run "agda --compile advent-of-agda2026.agda"
+        run: nix develop --command agda --compile advent-of-agda2026.agda
