@@ -1,0 +1,3 @@
+name: advent-of-agda2026
+depend: standard-library
+include: .
