@@ -2,12 +2,8 @@
 
 module advent-of-agda2026 where
 
-open import IO
-open import Agda.Builtin.String
-open import Logic
-
-name : Greeting -> String
-name _ = "hello, Agda"
+open import IO using (Main; run)
+import App
 
 main : Main
-main = run (putStrLn (name greet))
+main = run App.program

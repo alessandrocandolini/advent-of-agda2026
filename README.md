@@ -7,10 +7,18 @@ Assuming Agda is available (see Installation section),
 agda --compile advent-of-agda2026.agda
 ```
 
-The `--compile` flag creates via the GHC backend a binary file in the top-level folder that can be executed:
+The `--compile` flag creates via the GHC backend a binary file in the top-level folder.
+
+## Run
+
+After compiling, run the executable from the project root with `-d DAY`. For example, to run Day 1:
+
 ```bash
-./advent-of-agda2026
+./advent-of-agda2026 -d 1
 ```
+
+Each day lives in `src/DayN.agda` and exposes `program`.
+`src/App.agda` reads the required `-d DAY` option and delegates to that day.
 
 ## Install Agda
 
