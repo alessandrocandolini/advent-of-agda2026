@@ -32,5 +32,8 @@ jobs:
           primary-key: nix-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.nix', 'flake.lock') }}
           restore-prefixes-first-match: nix-v1-${{ runner.os }}-${{ runner.arch }}-
 
+      - name: Check Day 2 proofs and examples
+        run: nix develop --command agda --safe src/Day2/Examples.agda
+
       - name: Compile
         run: nix develop --command agda --compile advent-of-agda2026.agda
